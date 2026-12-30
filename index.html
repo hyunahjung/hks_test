@@ -10,7 +10,7 @@
 <meta property="og:description" content="질문 6개, 약 1분. 너는 무슨 유형이고 몇 점이야?">
 <meta property="og:site_name" content="흐크스정복기">
 <meta name="theme-color" content="#C6F36D">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='52' rx='44' ry='36' fill='%2376C442'/%3E%3Cellipse cx='32' cy='54' rx='11' ry='15' fill='%2317240F'/%3E%3Cellipse cx='68' cy='54' rx='11' ry='15' fill='%2317240F'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='58' rx='44' ry='36' fill='%23C6F36D' stroke='%23100605' stroke-width='5'/%3E%3Cellipse cx='32' cy='64' rx='12' ry='14'/%3E%3Cellipse cx='68' cy='64' rx='12' ry='14'/%3E%3Cpath d='M6 48Q10 8 50 8T94 48Q50 30 6 48z' fill='%23D9353A' stroke='%23100605' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -160,32 +160,38 @@ function getScore(list){
   return QUESTIONS.slice(HABIT).reduce((s,q,i) => s + (list[HABIT+i] === q.answer ? 50 : 0), 0);
 }
 
-/* 외계인: 얼굴은 같고 표정과 소품만 달라져요 */
+/* 빨간 모자 외계인: 유형마다 표정, 소품, 책 글자가 달라져요 */
 function alien(kind){
-  const I = '#17240F', S = `stroke="${I}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
-  const eye = (x,y=112) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="22" fill="${I}"/><circle cx="${x+6}" cy="${y-9}" r="6" fill="#fff"/><circle cx="${x-5}" cy="${y+8}" r="3" fill="#fff"/>`;
-  const smile = `<path d="M107 139q13 13 26 0" fill="none" ${S}/>`;
+  const K = '#100605', R = '#D9353A', Y = '#FFC93C', G = '#C6F36D';
+  const line = d => `<path d="${d}" fill="none"/>`;
+  const eyeL = `<ellipse cx="424" cy="510" rx="112" ry="70" transform="rotate(14 424 510)" fill="${K}" stroke="none"/><ellipse cx="380" cy="471" rx="21" ry="17" fill="#fff" stroke="none"/>`;
+  const eyeR = `<ellipse cx="660" cy="470" rx="58" ry="80" transform="rotate(28 660 470)" fill="${K}" stroke="none"/><ellipse cx="676" cy="426" rx="17" ry="15" fill="#fff" stroke="none"/>`;
+  const star = `<path d="M98 582Q105 650 165 662Q118 680 110 762Q95 690 45 680Q92 660 98 582z" fill="${Y}" stroke-width="15"/>`;
+  const shine = `<path d="M835 242L824 320M927 283L880 340M978 362L925 381" stroke="#D02D2F" stroke-width="28"/>`;
+  const bolt = `<path d="M890 130L790 262H862L826 366L960 222H882L925 130z" fill="${Y}" stroke-width="16"/>`;
+  const ask = (x,y) => `<path d="M${x} ${y}q0-52 48-52t46 46q0 32-44 48v24M${x+50} ${y+112}v1" fill="none" stroke-width="22"/>`;
   const P = {
-    base:{ face: eye(83)+eye(157)+smile },
-    A:{ back:`<path d="M212 92c22 0 22-34 4-40s-10-30 8-34" fill="none" ${S}/>`,
-        face:`<path d="M64 98l32 -5M176 98l-32 -5" ${S}/>`+eye(83,116)+eye(157,116)+`<path d="M104 142q20 14 34-5" fill="none" ${S}/>`,
-        front:`<rect x="196" y="82" width="27" height="22" rx="4" fill="#fff" ${S}/><path d="M42 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#FFD84D" ${S}/>` },
-    B:{ face: eye(83,116)+eye(157,116)+`<path d="M62 93l34 9M178 93l-34 9M108 145h24" fill="none" ${S}/>`,
-        front:`<path d="M41 86Q120 58 199 86l-5-17Q120 38 46 69z" fill="#fff" ${S}/><path d="M107 59v8M116 58v8M125 58v8M134 59v8" fill="none" stroke="#4C8A20" stroke-width="4" stroke-linecap="round"/><path d="M198 72l24-10M200 80l22 12" fill="none" ${S}/><g transform="rotate(24 184 188)"><path d="M177 152h15v52l-7.500 14-7.500-14z" fill="#FFD84D" ${S}/><path d="M177 204h15" ${S}/></g>` },
-    C:{ back:`<path d="M78 196q-30 4-46 32 24-8 30 2 10-14 30-10zM162 196q30 4 46 32-24-8-30 2-10-14-30-10z" fill="#FF9A3D" ${S}/>`,
-        face:`<path d="M65 116q18 14 36 0" fill="none" ${S}/>`+eye(157)+`<path d="M107 138h28q-3 17-14 17t-14-17z" fill="#F0443E" ${S}/>`,
-        front:`<path d="M206 22l-22 30h15l-7 26 26-34h-16z" fill="#FFD84D" ${S}/><path d="M20 54h16l-16 17h16M44 30h11L44 42h11" fill="none" ${S}/>` },
-    D:{ face:`<circle cx="83" cy="112" r="22" fill="#fff" ${S}/><circle cx="157" cy="112" r="22" fill="#fff" ${S}/><circle cx="78" cy="106" r="7" fill="${I}"/><circle cx="163" cy="118" r="7" fill="${I}"/><path d="M106 146q7-9 14 0t14 0" fill="none" ${S}/>`,
-        front:`<g fill="none" ${S}><path d="M10 40q0-14 13-14t13 12q0 9-13 13v7M23 70v.1M198 34q0-12 11-12t11 10q0 8-11 11v6M209 60v.1"/></g><path d="M194 150l-12 40 34 8 10-42z" fill="#fff" ${S}/><path d="M202 166l12 3" ${S}/>` }
+    base:{ eyes:eyeL+eyeR, extra:star+shine, book:['HSK','3급'] },
+    A:{ eyes:eyeL+eyeR+`<path d="M300 420L545 480L540 505L300 455zM585 440L735 370L740 405L590 475z" fill="${G}" stroke="none"/>`+line('M306 462L536 512M600 478L728 412'),
+        extra:star+shine+line('M150 330C60 330 40 250 90 210S120 120 70 90')+`<path d="M128 300h62v62h-62z" fill="#fff"/>`, book:['HSK','3급'] },
+    B:{ eyes:eyeL+eyeR+`<path d="M310 418L520 486M612 462L722 372" fill="none" stroke-width="30"/>`,
+        extra:star, pen:`<g transform="rotate(14 850 460)"><path d="M822 250h56v330h-56z" fill="${Y}"/><path d="M822 250l28-66 28 66z" fill="#fff"/><path d="M850 184v12" fill="none"/></g>`, book:['100번','쓰기'] },
+    C:{ eyes:`<path d="M330 505Q425 580 520 520" fill="none" stroke-width="24"/>`+eyeR,
+        extra:bolt+`<path d="M60 200h84l-84 92h84M172 96h60l-60 66h60" fill="none" stroke-width="20"/>`+star, book:['내일','부터'] },
+    D:{ eyes:`<circle cx="420" cy="505" r="78" fill="#fff"/><circle cx="650" cy="465" r="70" fill="#fff"/><circle cx="394" cy="478" r="26" fill="${K}" stroke="none"/><circle cx="674" cy="492" r="24" fill="${K}" stroke="none"/>`,
+        extra:ask(60,260)+ask(850,190), book:['누구','세요?'] }
   }[kind];
-  return `<svg viewBox="0 0 240 240" aria-hidden="true">${P.back||''}
-    <path d="M88 170q-12 52 6 56h52q18-4 6-56z" fill="#76C442" ${S}/>
-    <path d="M88 184q-22 4-26 20M152 184q22 4 28 14" fill="none" ${S}/>
-    <path d="M88 52Q80 30 70 24M152 52q8-22 18-28" fill="none" ${S}/>
-    <circle cx="68" cy="22" r="9" fill="#FF8FA3" ${S}/><circle cx="172" cy="22" r="9" fill="#FF8FA3" ${S}/>
-    <path d="M120 44c54 0 88 26 88 62 0 42-46 72-88 72s-88-30-88-72c0-36 34-62 88-62z" fill="#76C442" ${S}/>
-    <ellipse cx="56" cy="138" rx="11" ry="7" fill="#FF8FA3"/><ellipse cx="184" cy="138" rx="11" ry="7" fill="#FF8FA3"/>
-    ${P.face}${P.front||''}</svg>`;
+  return `<svg viewBox="0 0 240 240" aria-hidden="true"><g transform="translate(0 14) scale(.2424)" stroke="${K}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="${R}">
+    ${P.extra}<path d="M752 505L868 652Q800 750 690 790L640 700z"/><path d="M822 590L858 540Q886 600 868 652z"/>${P.pen||''}
+    <path d="M822 580L765 500Q745 440 790 418Q800 385 845 392Q908 405 904 470Q900 520 856 545z" fill="${G}"/>
+    <path d="M790 425Q835 425 818 470Q800 480 792 465M812 468Q820 505 858 485" fill="none" stroke-width="12"/>
+    <path d="M215 500Q215 640 400 700H640Q760 600 757 450Q750 330 600 320Q330 330 215 500z" fill="${G}"/>${P.eyes}
+    <path d="M190 420Q240 200 470 193Q620 195 690 290L450 340z"/>${line('M318 325Q315 250 362 212M480 196Q515 215 522 250M450 190Q435 150 385 143')}
+    <path d="M145 465Q360 270 560 272Q650 272 725 300L748 382Q640 335 520 348Q340 370 208 550Q190 555 178 545z"/>
+    <circle cx="343" cy="132" r="38"/><ellipse cx="514" cy="297" rx="62" ry="48" fill="${Y}"/>
+    <path d="M218 705L240 660Q360 635 430 690Q510 600 640 590L690 625L600 700H300z" fill="#fff"/>
+    <path d="M205 715Q320 680 410 712L462 698Q560 640 690 628V880H270z"/>${line('M410 712L445 880M462 698L498 880')}
+    <g fill="#fff" stroke="none" font-family="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif" font-weight="800" font-size="62" text-anchor="middle" transform="rotate(-10 585 740)"><text x="584" y="744">${P.book[0]}</text><text x="588" y="816">${P.book[1]}</text></g></g></svg>`;
 }
 function ufo(){
   const s = 'stroke="#17240F" stroke-width="5" stroke-linejoin="round"';
