@@ -124,6 +124,7 @@ h1,h2{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:balan
 <dialog id="shot" aria-label="결과 이미지"><img alt="내 결과 이미지"><p>저장이 안 됐다면<br>이미지를 길게 눌러 저장해 주세요.</p><button class="btn dark" id="shotClose">닫기</button></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>이 테스트는 자바스크립트를 켜야 할 수 있어요.</noscript>
+<script src="track.js"></script>
 <script>
 /* ===== 문구를 바꾸고 싶으면 여기만 고치면 돼요 ===== */
 const SERVICE = { name:'흐크스정복기', url:'https://wondrous-cat-612b3e.netlify.app/' };
@@ -147,6 +148,8 @@ const RESULTS = {
 
 const HABIT = 4, KEYS = ['A','B','C','D'];
 const app = document.getElementById('app'), toastEl = document.getElementById('toast');
+/* 익명 통계 (track.js가 없어도 테스트는 그대로 동작) */
+const track = (action, data) => { try { window.hksTrack?.(action, data); } catch(e){} };
 let answers = [], locked = false, ticker = 0, toastTimer = 0;
 
 /* 동점이면 동점 유형 중 가장 마지막에 고른 유형 */
@@ -218,9 +221,9 @@ function start(){
   show('start', `<div class="brand">${SERVICE.name}</div>
     <h1>분명 어제<br>외웠는데?<small>나의 중국어 기억력 테스트</small></h1>
     <div class="scene">${ufo()}</div>
-    <p>질문 6개, 약 1분이면 끝나요.</p>
+    <p>질문 6개, 약 1분이면 끝나요.<br><small>대답은 이름 없이 통계로만 모아요.</small></p>
     <button class="btn dark" id="go">내 기억력 확인하기</button>`);
-  on('go', () => question(0));
+  on('go', () => { track('start'); question(0); });
 }
 
 function question(i){
@@ -267,6 +270,7 @@ function memoryShow(){
 
 function result(){
   const type = getType(answers.slice(0,HABIT)), r = RESULTS[type], score = getScore(answers);
+  track('finish', { type, score, answers:[...answers] });
   const note = {0:'방금 봤는데요…?',50:'하나는 건졌어요',100:'둘 다 기억했어요'}[score];
   show('result', `<article class="card" data-type="${type}">
       <div class="who">나의 중국어 공부 유형은</div>
@@ -282,9 +286,10 @@ function result(){
     <div class="service"><p>${r.cta}</p>
       <a class="btn dark" id="service" href="${SERVICE.url}" target="_blank" rel="noopener">${SERVICE.name} 하러 가기</a>
       <small>HSK 3급 단어 382개를 게임처럼</small></div>`);
-  on('share', () => shareResult(r, score));
-  on('save', () => saveImage(type, score));
-  on('copy', copyLink);
+  on('share', () => { track('share'); shareResult(r, score); });
+  on('save', () => { track('save'); saveImage(type, score); });
+  on('copy', () => { track('copy'); copyLink(); });
+  on('service', () => track('service'));
   on('again', start);
 }
 
@@ -372,6 +377,7 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
 }
 start();
+track('visit');
 </script>
 </body>
 </html>
