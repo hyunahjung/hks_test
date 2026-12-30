@@ -1,2 +1,303 @@
 <!DOCTYPE html>
-<html lang="ko"><meta charset="utf-8"><title>흐크스정복기</title><p>준비 중이에요.</p></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>분명 어제 외웠는데? 나의 중국어 기억력 테스트</title>
+<meta name="description" content="질문 6개, 약 1분. 내 중국어 공부 유형과 기억력 점수를 확인해 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="분명 어제 외웠는데? 나의 중국어 기억력 테스트">
+<meta property="og:description" content="질문 6개, 약 1분. 너는 무슨 유형이고 몇 점이야?">
+<meta property="og:site_name" content="흐크스정복기">
+<meta name="theme-color" content="#C6F36D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='52' rx='44' ry='36' fill='%2376C442'/%3E%3Cellipse cx='32' cy='54' rx='11' ry='15' fill='%2317240F'/%3E%3Cellipse cx='68' cy='54' rx='11' ry='15' fill='%2317240F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --lime:#C6F36D; --ink:#17240F; --soft:#4B5C3E; --pale:#F3FADF; --white:#fff;
+  --green:#76C442; --pink:#FF8FA3; --line:#D5E5B3;
+  --display:"Do Hyeon","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --zh:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--lime)}
+body{font-family:var(--body);color:var(--ink);background:var(--bg,var(--lime));word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;transition:background-color .25s}
+body[data-screen=quiz]{--bg:var(--pale)}
+body[data-screen=memory]{--bg:var(--ink)}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[data-screen=memory] :focus-visible{outline-color:var(--white)}
+h1:focus,h2:focus{outline:none}
+[lang=zh-CN]{font-family:var(--zh)}
+#app{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.screen{flex:1;display:flex;flex-direction:column;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:12px 18px;border-radius:18px;
+  font-weight:700;font-size:1.06rem;text-align:center;text-decoration:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.dark{background:var(--ink);color:var(--lime)}
+.light{background:var(--white)}
+
+/* 시작 */
+.brand{font-weight:700;font-size:.95rem}
+.start h1{font-size:clamp(2.5rem,12.5vw,3.5rem);margin-top:14px;line-height:1.08}
+.start h1 small{display:block;font-size:.5em;line-height:1.25;margin-top:10px}
+.start .scene{flex:1;min-height:230px;display:flex;align-items:center;justify-content:center}
+.start svg{width:100%;max-width:330px;height:auto;max-height:44vh}
+.start p{margin-bottom:16px;color:#33431F;font-weight:500}
+.float{animation:float 3s ease-in-out infinite}
+.word{animation:lift 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes lift{50%{transform:translateY(-16px)}}
+
+/* 질문 */
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+.back{width:44px;height:44px;margin-left:-12px;background:none;border-radius:12px;font-size:1.5rem;line-height:1}
+.track{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .3s}
+.count{font-weight:700;font-variant-numeric:tabular-nums}
+.quiz h2{font-size:clamp(1.65rem,7.4vw,2.1rem);margin:26px 0;}
+.quiz .options{display:grid;gap:12px;margin-top:auto;margin-bottom:auto}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:70px;padding:12px 16px;border-radius:18px;background:var(--white);
+  border:2px solid var(--line);text-align:left;font-weight:500;font-size:1.03rem;line-height:1.4;transition:transform .1s}
+.opt:active{transform:scale(.98)}
+.opt b{font-family:var(--display);font-weight:400;font-size:1.35rem;color:#4C8A20;flex:none;width:1em;text-align:center}
+.opt.on{background:var(--lime);border-color:var(--ink)}
+.opt.on b{color:var(--ink)}
+.opt.zh{justify-content:center;font-size:2rem;min-height:120px;font-weight:700}
+.quiz .options.two{grid-template-columns:1fr 1fr}
+@media(hover:hover){.opt:hover{border-color:var(--ink)}}
+
+/* 기억력 */
+.memory{color:var(--white);justify-content:center;gap:22px;text-align:center}
+.memory h2{font-size:clamp(1.9rem,8.5vw,2.4rem)}
+.memory p{color:#D4E5BC}
+.memory svg{width:190px;height:190px;margin:0 auto;padding:22px;border-radius:50%;background:var(--lime)}
+.memory .btn{background:var(--lime);color:var(--ink)}
+.words{display:grid;gap:12px;list-style:none;padding:0}
+.words li{display:flex;align-items:center;justify-content:space-between;background:var(--lime);color:var(--ink);border-radius:20px;padding:16px 26px}
+.words [lang]{font-size:2.6rem;font-weight:700;line-height:1.2}
+.words span:last-child{font-size:1.35rem;font-weight:700}
+.sec{font-family:var(--display);font-size:4.6rem;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+.memory .track{flex:none;background:#3A4A2F}
+.memory .track i{background:var(--lime);transition:none;width:100%}
+
+/* 결과 */
+.result{gap:12px}
+.card{background:var(--white);border-radius:28px;padding:22px 22px 24px;text-align:center}
+.card svg{width:min(58%,215px);height:auto;margin:4px auto 0;display:block}
+.card .who{font-weight:700;color:#467F1D}
+.card h2{font-size:clamp(2.1rem,10vw,2.7rem);margin:2px 0 8px}
+.card .line{font-size:1.06rem;font-weight:500;text-wrap:balance}
+.facts{margin-top:18px;text-align:left}
+.facts div{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.facts dt{flex:none;width:5.4em;color:var(--soft)}
+.facts dd{margin:0;font-weight:700}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding:14px 18px;border-radius:18px;background:var(--ink);color:var(--white);text-align:left}
+.score span{font-size:.92rem;color:#D4E5BC}
+.score strong{display:block;color:var(--white);font-size:1rem}
+.score em{font-family:var(--display);font-style:normal;font-size:2.5rem;line-height:1;color:var(--lime);white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service{margin-top:20px;text-align:center}
+.service p{font-family:var(--display);font-size:1.45rem;line-height:1.3;margin-bottom:14px;text-wrap:balance}
+.service small{display:block;margin-top:10px;font-size:.9rem;color:#33431F}
+#manual{width:100%;padding:14px;border-radius:14px;border:2px solid var(--ink);background:var(--white);font:inherit;font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:88vw;
+  background:var(--ink);color:var(--white);border:2px solid var(--lime);padding:12px 20px;border-radius:16px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:680px){.quiz h2{margin:16px 0}.opt{min-height:62px}.opt.zh{min-height:96px}.memory{gap:16px}.words li{padding:10px 24px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-screen="start">
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 테스트는 자바스크립트를 켜야 할 수 있어요.</noscript>
+<script>
+/* ===== 문구를 바꾸고 싶으면 여기만 고치면 돼요 ===== */
+const SERVICE = { name:'흐크스정복기', url:'https://dazzling-churros-e77379.netlify.app' };
+const MEMORY_SECONDS = 5;
+const WORDS = [['苹果','사과'],['牛奶','우유'],['面包','빵']];
+const QUESTIONS = [
+  { q:'중국어 단어장 1페이지를 펼쳤다.', options:['한자, 발음, 성조까지 한 번에 외운다.','손으로 100번씩 쓰면서 외운다.','일단 하나라도 더 보자! 빠르게 넘긴다.','어라? 이 페이지 저번에도 외웠는데?'] },
+  { q:'분명 어제 외운 중국어 단어인데 기억이 안 난다.', options:['비슷한 단어나 문장을 떠올려 본다.','기억날 때까지 다시 외운다.','일단 넘어가. 나중에 보면 기억나겠지.','익숙한데… 누구세요?'] },
+  { q:'중국어 공부하려고 책을 샀다. 한 달 뒤 내 책은?', options:['이미 절반 이상 공부했다.','한 페이지마다 필기와 형광펜이 가득하다.','아직 새 책이다. 다음 주부터 진짜 한다.','첫 페이지만 너덜너덜하다.'] },
+  { q:'친구와 중국어 공부를 하러 카페에 갔다.', options:['서로 단어 문제를 내며 공부한다.','오늘 외울 분량은 무조건 끝낸다.','10분 공부, 50분 휴대폰.','친구가 알려준 단어를 5분 뒤에 또 물어본다.'] },
+  { q:'방금 본 단어 중 ‘우유’는?', options:['苹果','牛奶','面包','米饭'], answer:'牛奶' },
+  { q:'방금 본 단어 중 ‘빵’은?', options:['面条','苹果','面包','牛奶'], answer:'面包' }
+];
+const RESULTS = {
+  A:{ name:'중국어 흡수 천재', line:'한자, 발음, 성조를 한 번에? 뇌에 USB 꽂으셨나요?', strength:'새로운 단어를 기억하는 센스와 자신감', match:'무한 복습 장인', cta:'실제 단어 테스트에서도 실력을 뽐내 보세요!' },
+  B:{ name:'무한 복습 장인', line:'중국어가 먼저 포기할 때까지 외우는 끈기의 소유자.', strength:'꼼꼼함과 꾸준함', match:'중국어 흡수 천재', cta:'손으로 100번 쓰는 대신 게임으로 가볍게 반복해 보세요!' },
+  C:{ name:'막판 스퍼트 천재', line:'평소에는 절전 모드, 마감 직전에는 터보 모드.', strength:'짧은 시간 동안 발휘하는 집중력', match:'무한 복습 장인', cta:'출퇴근길 5분, 당신의 순간 집중력을 발휘해 보세요!' },
+  D:{ name:'무한 리셋 요정', line:'외울 때마다 첫 만남. 단어장이 매일 새 책 같은 기적.', strength:'몇 번을 잊어도 다시 펼치는 회복력', match:'무한 복습 장인', cta:'까먹어도 괜찮아요. 게임처럼 다시 만나면 언젠가는 구면이 돼요!' }
+};
+/* ===== 여기까지 ===== */
+
+const HABIT = 4, KEYS = ['A','B','C','D'];
+const app = document.getElementById('app'), toastEl = document.getElementById('toast');
+let answers = [], locked = false, ticker = 0, toastTimer = 0;
+
+/* 동점이면 동점 유형 중 가장 마지막에 고른 유형 */
+function getType(list){
+  const n = {A:0,B:0,C:0,D:0};
+  list.forEach(k => n[k]++);
+  const max = Math.max(...Object.values(n));
+  return [...list].reverse().find(k => n[k] === max);
+}
+function getScore(list){
+  return QUESTIONS.slice(HABIT).reduce((s,q,i) => s + (list[HABIT+i] === q.answer ? 50 : 0), 0);
+}
+
+/* 외계인: 얼굴은 같고 표정과 소품만 달라져요 */
+function alien(kind){
+  const I = '#17240F', S = `stroke="${I}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+  const eye = (x,y=112) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="22" fill="${I}"/><circle cx="${x+6}" cy="${y-9}" r="6" fill="#fff"/><circle cx="${x-5}" cy="${y+8}" r="3" fill="#fff"/>`;
+  const smile = `<path d="M107 139q13 13 26 0" fill="none" ${S}/>`;
+  const P = {
+    base:{ face: eye(83)+eye(157)+smile },
+    A:{ back:`<path d="M212 92c22 0 22-34 4-40s-10-30 8-34" fill="none" ${S}/>`,
+        face:`<path d="M64 98l32 -5M176 98l-32 -5" ${S}/>`+eye(83,116)+eye(157,116)+`<path d="M104 142q20 14 34-5" fill="none" ${S}/>`,
+        front:`<rect x="196" y="82" width="27" height="22" rx="4" fill="#fff" ${S}/><path d="M42 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#FFD84D" ${S}/>` },
+    B:{ face: eye(83,116)+eye(157,116)+`<path d="M62 93l34 9M178 93l-34 9M108 145h24" fill="none" ${S}/>`,
+        front:`<path d="M41 86Q120 58 199 86l-5-17Q120 38 46 69z" fill="#fff" ${S}/><path d="M107 59v8M116 58v8M125 58v8M134 59v8" fill="none" stroke="#4C8A20" stroke-width="4" stroke-linecap="round"/><path d="M198 72l24-10M200 80l22 12" fill="none" ${S}/><g transform="rotate(24 184 188)"><path d="M177 152h15v52l-7.500 14-7.500-14z" fill="#FFD84D" ${S}/><path d="M177 204h15" ${S}/></g>` },
+    C:{ back:`<path d="M78 196q-30 4-46 32 24-8 30 2 10-14 30-10zM162 196q30 4 46 32-24-8-30 2-10-14-30-10z" fill="#FF9A3D" ${S}/>`,
+        face:`<path d="M65 116q18 14 36 0" fill="none" ${S}/>`+eye(157)+`<path d="M107 138h28q-3 17-14 17t-14-17z" fill="#F0443E" ${S}/>`,
+        front:`<path d="M206 22l-22 30h15l-7 26 26-34h-16z" fill="#FFD84D" ${S}/><path d="M20 54h16l-16 17h16M44 30h11L44 42h11" fill="none" ${S}/>` },
+    D:{ face:`<circle cx="83" cy="112" r="22" fill="#fff" ${S}/><circle cx="157" cy="112" r="22" fill="#fff" ${S}/><circle cx="78" cy="106" r="7" fill="${I}"/><circle cx="163" cy="118" r="7" fill="${I}"/><path d="M106 146q7-9 14 0t14 0" fill="none" ${S}/>`,
+        front:`<g fill="none" ${S}><path d="M10 40q0-14 13-14t13 12q0 9-13 13v7M23 70v.1M198 34q0-12 11-12t11 10q0 8-11 11v6M209 60v.1"/></g><path d="M194 150l-12 40 34 8 10-42z" fill="#fff" ${S}/><path d="M202 166l12 3" ${S}/>` }
+  }[kind];
+  return `<svg viewBox="0 0 240 240" aria-hidden="true">${P.back||''}
+    <path d="M88 170q-12 52 6 56h52q18-4 6-56z" fill="#76C442" ${S}/>
+    <path d="M88 184q-22 4-26 20M152 184q22 4 28 14" fill="none" ${S}/>
+    <path d="M88 52Q80 30 70 24M152 52q8-22 18-28" fill="none" ${S}/>
+    <circle cx="68" cy="22" r="9" fill="#FF8FA3" ${S}/><circle cx="172" cy="22" r="9" fill="#FF8FA3" ${S}/>
+    <path d="M120 44c54 0 88 26 88 62 0 42-46 72-88 72s-88-30-88-72c0-36 34-62 88-62z" fill="#76C442" ${S}/>
+    <ellipse cx="56" cy="138" rx="11" ry="7" fill="#FF8FA3"/><ellipse cx="184" cy="138" rx="11" ry="7" fill="#FF8FA3"/>
+    ${P.face}${P.front||''}</svg>`;
+}
+function ufo(){
+  const s = 'stroke="#17240F" stroke-width="5" stroke-linejoin="round"';
+  return `<svg viewBox="0 0 330 330" role="img" aria-label="UFO를 탄 외계인이 중국어 단어 카드를 빨아들이는 그림">
+    <path d="M118 176L52 318h226L212 176z" fill="#F3FFD6"/>
+    <g class="word"><g transform="rotate(-9 165 262)"><rect x="112" y="226" width="106" height="70" rx="14" fill="#fff" ${s}/><text x="165" y="276" text-anchor="middle" font-size="42" font-weight="700" fill="#17240F" lang="zh-CN" style="font-family:var(--zh)">忘了</text></g></g>
+    <g class="float"><svg x="80" y="0" width="170" height="170" viewBox="0 0 240 240">${alien('base').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>
+    <path d="M165 118c82 0 142 18 142 38s-60 36-142 36S23 176 23 156s60-38 142-38z" fill="#17240F"/>
+    <g fill="#C6F36D"><circle cx="66" cy="156" r="8"/><circle cx="115" cy="166" r="8"/><circle cx="165" cy="169" r="8"/><circle cx="215" cy="166" r="8"/><circle cx="264" cy="156" r="8"/></g></g></svg>`;
+}
+
+function show(name, html, cls){
+  clearInterval(ticker); locked = false;
+  document.body.dataset.screen = name;
+  app.innerHTML = `<section class="screen ${cls||name}">${html}</section>`;
+  window.scrollTo(0,0);
+  const h = app.querySelector('h1,h2');
+  if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+
+function start(){
+  answers = [];
+  show('start', `<div class="brand">${SERVICE.name}</div>
+    <h1>분명 어제<br>외웠는데?<small>나의 중국어 기억력 테스트</small></h1>
+    <div class="scene">${ufo()}</div>
+    <p>질문 6개, 약 1분이면 끝나요.</p>
+    <button class="btn dark" id="go">내 기억력 확인하기</button>`);
+  on('go', () => question(0));
+}
+
+function question(i){
+  const item = QUESTIONS[i], zh = !!item.answer;
+  answers.length = i;
+  show('quiz', `<div class="top">
+      ${i > 0 && i < HABIT ? '<button class="back" id="back" aria-label="이전 질문">←</button>' : ''}
+      <div class="track" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${i+1}"><i style="width:${(i+1)/QUESTIONS.length*100}%"></i></div>
+      <span class="count">${i+1}/${QUESTIONS.length}</span></div>
+    <h2>${item.q}</h2>
+    <div class="options ${zh?'two':''}">${item.options.map((o,n) => zh
+      ? `<button class="opt zh" data-v="${o}" lang="zh-CN">${o}</button>`
+      : `<button class="opt" data-v="${KEYS[n]}"><b>${KEYS[n]}</b><span>${o}</span></button>`).join('')}</div>`);
+  if(document.getElementById('back')) on('back', () => { if(!locked) question(i-1); });
+  app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if(locked) return;               /* 연타 방지 */
+    locked = true;
+    b.classList.add('on');
+    answers[i] = b.dataset.v;
+    setTimeout(() => i === HABIT-1 ? memoryIntro() : i === QUESTIONS.length-1 ? result() : question(i+1), 260);
+  }));
+}
+
+function memoryIntro(){
+  show('memory', `${alien('base')}<h2>이제 진짜 기억력 볼게요</h2>
+    <p>단어 3개를 딱 ${MEMORY_SECONDS}초만 보여드려요.<br>눈 깜빡이면 손해예요.</p>
+    <button class="btn" id="ready">단어 보기</button>`);
+  on('ready', memoryShow);
+}
+
+function memoryShow(){
+  show('memory', `<h2>지금 외우세요!</h2>
+    <div class="sec" id="sec" role="timer">${MEMORY_SECONDS}</div>
+    <div class="track"><i id="bar"></i></div>
+    <ul class="words">${WORDS.map(([z,k]) => `<li><span lang="zh-CN">${z}</span><span>${k}</span></li>`).join('')}</ul>`);
+  const end = performance.now() + MEMORY_SECONDS*1000, sec = document.getElementById('sec'), bar = document.getElementById('bar');
+  ticker = setInterval(() => {
+    const left = end - performance.now();
+    if(left <= 0) return question(HABIT);
+    sec.textContent = Math.ceil(left/1000);
+    bar.style.width = left/(MEMORY_SECONDS*10) + '%';
+  }, 50);
+}
+
+function result(){
+  const type = getType(answers.slice(0,HABIT)), r = RESULTS[type], score = getScore(answers);
+  const note = {0:'방금 봤는데요…?',50:'하나는 건졌어요',100:'둘 다 기억했어요'}[score];
+  show('result', `<article class="card" data-type="${type}">
+      <div class="who">나의 중국어 공부 유형은</div>
+      ${alien(type)}
+      <h2>${r.name}</h2>
+      <p class="line">${r.line}</p>
+      <dl class="facts"><div><dt>강점</dt><dd>${r.strength}</dd></div><div><dt>잘 맞는 유형</dt><dd>${r.match}</dd></div></dl>
+      <div class="score"><span><strong>미니게임 점수</strong>${note}</span><em id="score">${score}점</em></div>
+    </article>
+    <div class="row"><button class="btn light" id="copy">링크 복사</button><button class="btn light" id="again">다시 하기</button></div>
+    <div class="service"><p>${r.cta}</p>
+      <a class="btn dark" id="service" href="${SERVICE.url}" target="_blank" rel="noopener">${SERVICE.name} 하러 가기</a>
+      <small>HSK 3급 단어 382개를 게임처럼</small></div>`);
+  on('copy', copyLink);
+  on('again', start);
+}
+
+async function copyLink(){
+  const url = location.href.split(/[?#]/)[0];
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; }
+  catch(e){                         /* 카톡 등 인앱 브라우저 대비 */
+    const t = document.createElement('textarea');
+    t.value = url; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+    document.body.append(t); t.select(); t.setSelectionRange(0, url.length);
+    try { ok = document.execCommand('copy'); } catch(e2){}
+    t.remove();
+  }
+  if(ok) return toast('링크를 복사했어요. 친구는 몇 점일까요?');
+  if(!document.getElementById('manual')){
+    const f = document.createElement('input');
+    f.id = 'manual'; f.readOnly = true; f.value = url; f.setAttribute('aria-label','테스트 링크');
+    app.querySelector('.row')?.after(f);
+  }
+  document.getElementById('manual')?.select();
+  toast('자동 복사가 막혀 있어요. 아래 주소를 길게 눌러 복사해 주세요.');
+}
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+start();
+</script>
+</body>
+</html>
