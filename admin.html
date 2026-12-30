@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>기억력 테스트 관리자</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--lime:#C6F36D;--ink:#17240F;--soft:#4B5C3E;--red:#C8102E;--track:#EEF3E2;--line:#DCE6C6}
+*{box-sizing:border-box;margin:0}
+body{background:#F3FADF;color:var(--ink);font:400 15px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:7px 14px;min-height:44px;font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1{font:400 1.9rem/1.2 "Do Hyeon","Apple SD Gothic Neo",sans-serif}
+h2{font-size:1.05rem;margin-bottom:4px}
+.note{color:var(--soft);font-size:.88rem}
+header{background:var(--lime);border-bottom:3px solid var(--ink)}
+header>div,main{max-width:1080px;margin:0 auto;padding:18px 16px}
+header>div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+#demo{background:var(--red);color:#fff;text-align:center;padding:8px;font-weight:700}
+#login{max-width:380px;margin:12vh auto 0;padding:26px;background:#fff;border:2px solid var(--ink);border-radius:20px;display:grid;gap:14px}
+#login input{width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;font-size:16px}
+#login button{background:var(--ink);color:var(--lime)}
+#msg{color:var(--red);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.bar span{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tile,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.tile b{display:block;font-size:2rem;line-height:1.2}
+.tile.main{background:var(--ink);color:#fff}
+.tile.main b{color:var(--lime)}
+.tile.main .note{color:#D4E5BC}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-bottom:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.section{margin:26px 0 10px;font:400 1.4rem/1.2 "Do Hyeon","Apple SD Gothic Neo",sans-serif}
+.row{margin-top:10px}
+.row div:first-child{display:flex;justify-content:space-between;gap:12px}
+.row div:first-child b{white-space:nowrap}
+.track{height:12px;margin-top:3px;background:var(--track);border-radius:0 4px 4px 0}
+.track i{display:block;height:100%;background:var(--red);border-radius:0 4px 4px 0}
+.ok{margin-left:6px;padding:0 6px;border-radius:6px;background:var(--lime);font-size:.8rem;font-weight:700}
+.days{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:12px;border-bottom:1px solid var(--ink)}
+.days button{all:unset;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:default}
+.days button:focus-visible{outline:2px solid var(--ink)}
+.days i{display:block;width:100%;max-width:24px;background:var(--red);border-radius:4px 4px 0 0}
+.days button:hover i,.days button:focus i{background:var(--ink)}
+.ends{display:flex;justify-content:space-between}
+#dayInfo{min-height:1.5em;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="demo" hidden>미리보기예요. 아래 숫자는 모두 예시이고 진짜 기록이 아니에요.</div>
+<form id="login">
+  <h1>기억력 테스트 관리자</h1>
+  <label for="pw">비밀번호</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button>들어가기</button>
+  <p id="msg" role="alert"></p>
+</form>
+<div id="dash" hidden>
+  <header><div><h1>기억력 테스트 관리자</h1><span class="note" id="updated"></span></div></header>
+  <main>
+    <div class="bar" role="group" aria-label="기간">
+      <button data-d="1">오늘</button><button data-d="7">7일</button><button data-d="30">30일</button><button data-d="0">전체</button>
+      <span></span><button id="reload">새로고침</button><a class="btn" id="sheet" target="_blank" rel="noopener">구글 시트 열기</a>
+    </div>
+    <p id="err" role="alert"></p>
+    <div id="body"></div>
+  </main>
+</div>
+<script src="track.js"></script>
+<script>
+const QUESTIONS = [
+  { q:'중국어 단어장 1페이지를 펼쳤다.', options:['한자, 발음, 성조까지 한 번에 외운다.','손으로 100번씩 쓰면서 외운다.','일단 하나라도 더 보자! 빠르게 넘긴다.','어라? 이 페이지 저번에도 외웠는데?'] },
+  { q:'분명 어제 외운 중국어 단어인데 기억이 안 난다.', options:['비슷한 단어나 문장을 떠올려 본다.','기억날 때까지 다시 외운다.','일단 넘어가. 나중에 보면 기억나겠지.','익숙한데… 누구세요?'] },
+  { q:'중국어 공부하려고 책을 샀다. 한 달 뒤 내 책은?', options:['이미 절반 이상 공부했다.','한 페이지마다 필기와 형광펜이 가득하다.','아직 새 책이다. 다음 주부터 진짜 한다.','첫 페이지만 너덜너덜하다.'] },
+  { q:'친구와 중국어 공부를 하러 카페에 갔다.', options:['서로 단어 문제를 내며 공부한다.','오늘 외울 분량은 무조건 끝낸다.','10분 공부, 50분 휴대폰.','친구가 알려준 단어를 5분 뒤에 또 물어본다.'] },
+  { q:'방금 본 단어 중 ‘우유’는?', options:['苹果','牛奶','面包','米饭'], answer:'牛奶' },
+  { q:'방금 본 단어 중 ‘빵’은?', options:['面条','苹果','面包','牛奶'], answer:'面包' }
+];
+const TYPES = { A:'중국어 흡수 천재', B:'무한 복습 장인', C:'막판 스퍼트 천재', D:'무한 리셋 요정' };
+const CLICK = { service:'앱 링크', save:'이미지 저장', share:'공유하기', copy:'링크 복사' };
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pct = (n, all) => all ? Math.round(n / all * 100) : 0;
+const demo = new URLSearchParams(location.search).has('demo');
+let days = 7, password = '', turn = 0;
+try { password = sessionStorage.getItem('hks_pw') || ''; } catch (e) {}
+
+const MESSAGE = { password:'비밀번호가 달라요.', setup:'앱스크립트 맨 위 PASSWORD를 먼저 바꿔 주세요.', server:'구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요.' };
+async function load(){
+  if(demo) return sample(days);
+  if(!HKS_LOG_URL) throw Error('아직 구글 시트와 연결되지 않았어요.');
+  let r;
+  try { r = await (await fetch(HKS_LOG_URL, { method:'POST', body:JSON.stringify({ kind:'stats', password, days }) })).json(); }
+  catch(e){ throw Error('구글 시트에 연결하지 못했어요. 인터넷과 배포 설정을 확인해 주세요.'); }
+  if(!r.ok){ const e = Error(MESSAGE[r.error] || MESSAGE.server); e.code = r.error; throw e; }
+  return r;
+}
+
+async function refresh(){
+  const mine = ++turn;                       /* 기간을 빠르게 바꿔도 마지막 것만 보여주기 */
+  document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === days));
+  $('err').textContent = ''; $('msg').textContent = ''; $('updated').textContent = $('login').querySelector('button').textContent = '불러오는 중…';
+  try {
+    const s = await load();
+    if(mine !== turn) return;
+    try { if(!demo) sessionStorage.setItem('hks_pw', password); } catch(e){}
+    $('login').hidden = true; $('dash').hidden = false;
+    draw(s);
+    $('updated').textContent = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }) + ' 기준';
+  } catch(e){
+    if(mine !== turn) return;
+    if(e.code === 'password'){ try { sessionStorage.removeItem('hks_pw'); } catch(x){} $('dash').hidden = true; $('login').hidden = false; }
+    $($('dash').hidden ? 'msg' : 'err').textContent = e.message; $('updated').textContent = '';
+  }
+  $('login').querySelector('button').textContent = '들어가기';
+}
+
+function bars(items, all, unit){
+  return items.map(([label, n, tag]) => `<div class="row"><div><span>${esc(label)}${tag ? `<span class="ok">${tag}</span>` : ''}</span><b>${n}${unit} (${pct(n, all)}%)</b></div>
+    <div class="track"><i style="width:${Math.min(100, pct(n, all))}%"></i></div></div>`).join('');
+}
+const panel = (title, note, html) => `<section class="panel"><h2>${title}</h2><p class="note">${note}</p>${html}</section>`;
+
+function draw(s){
+  const a = s.actions, people = a.finish.people, total = a.finish.count;
+  if(s.sheet) $('sheet').href = s.sheet; $('sheet').hidden = !s.sheet;
+  const tile = (name, k) => `<div class="tile"><span>${name}</span><b>${a[k].people}명</b><span class="note">모두 ${a[k].count}번</span></div>`;
+  const dates = dayList(s), top = Math.max(1, ...dates.map(d => d[1]));
+  $('body').innerHTML = `
+    <div class="tiles"><div class="tile main"><span>테스트 끝낸 사람</span><b>${people}명</b><span class="note">모두 ${total}번</span></div>
+      ${tile('앱 링크 누른 사람', 'service')}${tile('이미지 저장한 사람', 'save')}${tile('공유하기 누른 사람', 'share')}${tile('링크 복사한 사람', 'copy')}</div>
+    ${a.visit.count ? '' : '<p class="panel">이 기간에는 아직 기록이 없어요. 테스트를 직접 한 번 해 보고 새로고침해 보세요.</p>'}
+    <div class="grid two">
+      ${panel('어디까지 갔나', '들어온 사람을 100%로 봤어요', bars([['들어온 사람', a.visit.people], ['시작한 사람', a.start.people], ['끝낸 사람', people], ['앱 링크 누른 사람', a.service.people]], a.visit.people, '명'))}
+      ${panel('날짜별 완료 횟수', '막대를 누르거나 올리면 숫자가 나와요', `<div class="days">${dates.map(([d, n]) => `<button aria-label="${d} ${n}번" data-t="${d.slice(5).replace('-', '/')} · ${n}번"><i style="height:${n / top * 100}%"></i></button>`).join('')}</div>
+        <div class="ends note"><span>${dates[0][0].slice(5).replace('-', '/')}</span><span>${dates.at(-1)[0].slice(5).replace('-', '/')}</span></div><p id="dayInfo">가장 많은 날 ${Math.max(...dates.map(d => d[1]))}번</p>`)}
+      ${panel('결과 유형', `완료 ${total}번 기준`, bars(Object.entries(TYPES).map(([k, v]) => [v, s.types[k] || 0]), total, '번'))}
+      ${panel('미니게임 점수', `완료 ${total}번 기준`, bars([100, 50, 0].map(n => [n + '점', s.scores[n] || 0]), total, '번'))}
+    </div>
+    <h2 class="section">질문별 대답</h2>
+    <div class="grid">${QUESTIONS.map((q, i) => panel(`${i + 1}. ${esc(q.q)}`, `완료 ${total}번 기준`,
+      bars(q.options.map((o, n) => { const k = q.answer ? o : 'ABCD'[n]; return [q.answer ? o : k + '. ' + o, s.answers[i][k] || 0, o === q.answer ? '정답' : '']; }), total, '번'))).join('')}</div>
+    <h2 class="section">최근 결과 30개</h2>
+    <div class="panel scroll"><table><thead><tr><th>시간</th><th>방문자</th><th>유형</th><th>점수</th>${[1,2,3,4,5,6].map(n => `<th>Q${n}</th>`).join('')}<th>누른 버튼</th></tr></thead>
+      <tbody>${s.recent.map(r => `<tr><td>${esc(r.time)}</td><td>${esc(r.visitor)}</td><td>${esc(TYPES[r.type])}</td><td>${esc(r.score)}점</td>${r.answers.map(x => `<td>${esc(x)}</td>`).join('')}<td>${r.clicks.map(c => CLICK[c]).join(', ') || '-'}</td></tr>`).join('') || '<tr><td colspan="11">아직 없어요.</td></tr>'}</tbody></table></div>
+    <p class="note" style="margin-top:14px">사람 수는 휴대폰이나 브라우저마다 한 명으로 세요. 같은 사람이 다른 기기로 하면 두 명으로 보일 수 있어요. ‘공유하기’는 버튼을 누른 수이고, 실제로 보냈는지는 알 수 없어요.</p>`;
+  document.querySelectorAll('.days button').forEach(b => ['mouseenter', 'focus', 'click'].forEach(t => b.addEventListener(t, () => $('dayInfo').textContent = b.dataset.t)));
+}
+
+/* 기록이 없는 날도 0으로 채우기 (전체는 첫 기록부터, 최대 60일) */
+function dayList(s){
+  const end = Date.parse(s.today), first = Object.keys(s.daily).sort()[0];
+  const n = days || Math.min(60, Math.max(7, first ? (end - Date.parse(first)) / 864e5 + 1 : 7));
+  return Array.from({ length:n }, (_, i) => { const d = new Date(end - (n - 1 - i) * 864e5).toISOString().slice(0, 10); return [d, s.daily[d] || 0]; });
+}
+
+/* 미리보기용 예시 숫자 (주소 뒤에 ?demo) */
+function sample(d){
+  const week = [4, 7, 5, 11, 9, 16, 12], end = new Date(Date.now() + 324e5).toISOString().slice(0, 10), daily = {};
+  week.forEach((n, i) => daily[new Date(Date.parse(end) - (6 - i) * 864e5).toISOString().slice(0, 10)] = n);
+  const one = d === 1, t = one ? 12 : 64, split = p => { const o = p.map(x => Math.floor(x * t)); o[0] += t - o.reduce((x, y) => x + y); return o; };
+  const obj = (keys, p) => Object.fromEntries(split(p).map((n, i) => [keys[i], n]));
+  const act = (people, count) => one ? { people:Math.ceil(people / 6), count:Math.ceil(count / 6) } : { people, count };
+  return { ok:true, today:end, daily, sheet:'',
+    actions:{ visit:act(92, 118), start:act(71, 80), finish:one ? { people:11, count:12 } : { people:58, count:64 }, service:act(21, 26), save:act(17, 19), share:act(24, 31), copy:act(9, 10) },
+    types:obj(['A','B','C','D'], [.17, .22, .36, .25]), scores:obj([100, 50, 0], [.61, .28, .11]),
+    answers:QUESTIONS.map((q, i) => obj(q.answer ? q.options : ['A','B','C','D'], q.answer ? q.options.map(o => o === q.answer ? .74 : .08) : [[.2,.2,.33,.27],[.25,.2,.35,.2],[.1,.2,.4,.3],[.2,.2,.4,.2]][i])),
+    recent:[['A',100,'AABA牛奶面包','service save'],['C',50,'CCDC牛奶苹果','share'],['D',0,'DDCD苹果牛奶',''],['B',100,'BBAB牛奶面包','service']].map(([type, score, x, c], i) => ({ time:'예시 ' + (i + 1), visitor:'예시', type, score, answers:[...x.slice(0, 4), x.slice(4, 6), x.slice(6)], clicks:c ? c.split(' ') : [] })) };
+}
+
+$('login').addEventListener('submit', e => { e.preventDefault(); password = $('pw').value; refresh(); });
+$('reload').addEventListener('click', refresh);
+document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { days = +b.dataset.d; refresh(); }));
+$('demo').hidden = !demo;
+if(demo || password) refresh();
+</script>
+</body>
+</html>
